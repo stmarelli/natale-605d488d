@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#c8283a">
+<title>Biglietto di Natale</title>
+<style>
+  /* Carattere Fredoka (licenza OFL), servito dalla cartella fonts/ */
+  @font-face { font-family: "Fredoka"; font-weight: 400; font-display: swap; src: url("fonts/fredoka-400.ttf") format("truetype"); }
+  @font-face { font-family: "Fredoka"; font-weight: 600; font-display: swap; src: url("fonts/fredoka-600.ttf") format("truetype"); }
+  @font-face { font-family: "Fredoka"; font-weight: 700; font-display: swap; src: url("fonts/fredoka-700.ttf") format("truetype"); }
+
+  :root {
+    --red: #d12f3a; --green: #1f7a46; --blue: #146aa8; --orange: #f08a24; --yellow: #ffc83d;
+    --paper: #c8283a; --ink: #3a2a2a; --soft: #6a4a4a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: "Fredoka", "Chalkboard SE", "Marker Felt", sans-serif;
+  }
+  button { font-family: inherit; }
+
+  /* carta da regalo a pois con nastro giallo verticale */
+  .paper {
+    min-height: 100vh; padding: 50px 16px 40px; display: flex; justify-content: center; align-items: flex-start;
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,.3) 3px, transparent 3.5px),
+      radial-gradient(circle, rgba(255,200,61,.4) 2px, transparent 2.5px),
+      linear-gradient(90deg, transparent calc(50% - 26px), var(--yellow) calc(50% - 26px), var(--yellow) calc(50% + 26px), transparent calc(50% + 26px));
+    background-size: 30px 30px, 30px 30px, 100% 100%;
+    background-position: 0 0, 15px 15px, 0 0;
+  }
+  .wrap { position: relative; width: 100%; max-width: 440px; }
+  .bow { position: absolute; left: 50%; top: -38px; margin-left: -55px; width: 110px; height: 66px; z-index: 2; }
+  .card {
+    border: 6px solid #fff; border-radius: 26px; box-shadow: 0 8px 0 rgba(0,0,0,.2);
+    background: linear-gradient(180deg, #bfe8fa 0%, #e9f7fd 40%, #fff6e2 100%);
+    padding: 36px 20px 28px; display: flex; flex-direction: column; gap: 16px;
+  }
+
+  /* due stati: pacco chiuso / pacco aperto */
+  .card[data-open="false"] .only-open { display: none; }
+  .card[data-open="true"] .only-closed { display: none; }
+
+  .center { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  h1 { margin: 0; font-weight: 700; }
+  .title {
+    font-size: 54px; line-height: 1.02; letter-spacing: 1px;
+    -webkit-text-stroke: 7px #fff; paint-order: stroke fill; text-shadow: 0 3px 0 rgba(0,0,0,.12);
+  }
+  .c1 { color: var(--red); } .c2 { color: var(--green); } .c3 { color: var(--orange); } .c4 { color: #1b7fc1; }
+  .names {
+    margin: 0; background: var(--red); color: #fff; font-weight: 700; font-size: 25px; padding: 6px 24px 8px;
+    border-radius: 28px; transform: rotate(-2deg); box-shadow: 0 4px 0 #8f1c25;
+  }
+  .names span { color: var(--yellow); }
+  .ribbon {
+    background: var(--red); color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase;
+    padding: 5px 18px 6px; border-radius: 14px; transform: rotate(-2deg);
+  }
+  h1.voucher { font-size: 36px; line-height: 1.1; text-wrap: balance; }
+  h1.voucher:focus { outline: none; }
+  .sub { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.4; color: var(--soft); }
+
+  /* la scena: renna, mucca e pacco */
+  .scene { position: relative; width: 100%; max-width: 340px; margin: 0 auto; aspect-ratio: 340 / 280; }
+  .bubble {
+    position: absolute; width: 108px; text-align: center; background: #fff; border: 2.5px solid var(--ink); border-radius: 16px;
+    padding: 6px 8px; font-size: 13px; font-weight: 700; line-height: 1.2;
+  }
+  .bubble::after {
+    content: ""; position: absolute; bottom: -8px; width: 10px; height: 10px; background: #fff;
+    border-right: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); transform: rotate(45deg);
+  }
+  .bubble.l { left: 0; top: 10px; color: var(--red); transform: rotate(-4deg); }
+  .bubble.l::after { left: 30px; }
+  .bubble.r { right: 0; top: 14px; color: var(--blue); transform: rotate(4deg); }
+  .bubble.r::after { right: 34px; }
+
+  .lead { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.35; }
+  .btn {
+    display: flex; align-items: center; justify-content: center; border: 0; cursor: pointer; text-decoration: none; font-weight: 700;
+  }
+  .btn.open { min-height: 58px; padding: 0 38px; border-radius: 30px; background: var(--yellow); color: var(--ink); font-size: 21px; box-shadow: 0 5px 0 #d9a21a; }
+  .btn.place { min-height: 54px; border-radius: 30px; background: var(--green); color: #fff; font-size: 18px; box-shadow: 0 5px 0 #14502d; }
+  .btn.link { min-height: 44px; padding: 0 16px; background: transparent; color: var(--blue); font-size: 15px; font-weight: 600; text-decoration: underline; }
+  .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  .box { border-radius: 18px; padding: 18px 20px; }
+  .box.y { background: #ffeeb3; border: 2px dashed var(--orange); }
+  .box.s { background: #d8f1fc; border: 2px dashed #1b7fc1; }
+  .box h2 { margin: 0 0 12px; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; }
+  .box.y h2 { color: #9a4d00; } .box.s h2 { color: #145f94; }
+  dl { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  dt { font-size: 14px; font-weight: 700; color: var(--green); }
+  dd { margin: 2px 0 0; font-size: 17px; line-height: 1.4; }
+  ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  li { display: flex; gap: 12px; align-items: flex-start; font-size: 17px; line-height: 1.4; }
+  li i {
+    flex: 0 0 28px; height: 28px; border-radius: 50%; color: #fff; font-style: normal; font-size: 15px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .wish { margin: 0; font-weight: 700; font-size: 44px; line-height: 1.1; }
+  .ps { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--soft); }
+  .stack { display: flex; flex-direction: column; gap: 20px; }
+
+  @keyframes jiggle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  @keyframes pop { 0% { transform: scale(.94); } 60% { transform: scale(1.03); } 100% { transform: scale(1); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .jiggle { animation: jiggle 1.4s ease-in-out infinite; }
+    .pop { animation: pop .5s ease-out; }
+  }
+</style>
+</head>
+<body>
+<div class="paper">
+  <div class="wrap">
+
+    <!-- fiocco sopra la scheda -->
+    <svg class="bow" aria-hidden="true" viewBox="0 0 120 72" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#e09a00" stroke-width="2.5" stroke-linejoin="round" fill="#ffc83d">
+        <path d="M56 42L36 68L52 64L60 70L60 44Z"/><path d="M64 42L84 68L68 64L60 70L60 44Z"/>
+        <path d="M60 38C30-4-4 24 60 38Z"/><path d="M60 38C90-4 124 24 60 38Z"/>
+        <circle cx="60" cy="38" r="9" fill="#ffd45e"/>
+      </g>
+    </svg>
+
+    <main class="card" id="card" data-open="false">
+
+      <!-- sopra la scena -->
+      <div class="center only-closed" style="gap:12px">
+        <h1 class="title"><span class="c1">B</span><span class="c2">u</span><span class="c3">o</span><span class="c4">n</span><br><span class="c1">N</span><span class="c2">a</span><span class="c3">t</span><span class="c4">a</span><span class="c1">l</span><span class="c2">e</span></h1>
+        <p class="names">Anna <span>&amp;</span> Alberto</p>
+      </div>
+      <div class="center only-open pop" style="gap:8px">
+        <div class="ribbon">Buono regalo</div>
+        <h1 class="voucher" id="voucher-title" tabindex="-1"><span class="c1">Un pranzo</span> <span class="c2">tutti</span> <span style="color:var(--blue)">insieme!</span></h1>
+        <p class="sub">Tavolo lungo, risate e nessuna fretta.</p>
+      </div>
+
+      <!-- la scena -->
+      <div class="scene">
+        <svg aria-hidden="true" viewBox="0 0 340 280" xmlns="http://www.w3.org/2000/svg" style="position:absolute;left:0;top:0;width:100%;height:100%">
+  <ellipse cx="170" cy="264" rx="170" ry="24" fill="#ffffff"/>
+  <ellipse cx="170" cy="270" rx="150" ry="12" fill="#e3f1f9"/>
+  <g fill="#ffffff"><circle cx="150" cy="30" r="3"/><circle cx="196" cy="52" r="2.5"/><circle cx="12" cy="90" r="2.5"/><circle cx="326" cy="96" r="3"/><circle cx="120" cy="64" r="2"/><circle cx="232" cy="22" r="2.5"/></g>
+  <path d="M170 18l3 7.5 7.500 3-7.500 3-3 7.500-3-7.500-7.500-3 7.500-3z" fill="#ffc83d"/>
+  <!-- RENNA -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M48 160L40 124M40 124L25 112M41 136L54 120M76 160L84 124M84 124L99 112M83 136L70 120" fill="none" stroke="#3a2a2a" stroke-width="10"/>
+    <path d="M48 160L40 124M40 124L25 112M41 136L54 120M76 160L84 124M84 124L99 112M83 136L70 120" fill="none" stroke="#c99a5b" stroke-width="5.500"/>
+    <circle cx="25" cy="112" r="5" fill="#d12f3a" stroke="#3a2a2a" stroke-width="2"/><circle cx="99" cy="112" r="5" fill="#ffc83d" stroke="#3a2a2a" stroke-width="2"/>
+    <rect x="38" y="222" width="48" height="42" rx="14" fill="#a8693a" stroke="#3a2a2a" stroke-width="2.500"/>
+    <ellipse cx="30" cy="172" rx="9" ry="15" transform="rotate(-35 30 172)" fill="#a8693a" stroke="#3a2a2a" stroke-width="2.500"/>
+    <ellipse cx="94" cy="172" rx="9" ry="15" transform="rotate(35 94 172)" fill="#a8693a" stroke="#3a2a2a" stroke-width="2.500"/>
+    <ellipse cx="30" cy="173" rx="4" ry="8" transform="rotate(-35 30 173)" fill="#ffb3c1"/><ellipse cx="94" cy="173" rx="4" ry="8" transform="rotate(35 94 173)" fill="#ffb3c1"/>
+    <ellipse cx="62" cy="190" rx="33" ry="36" fill="#a8693a" stroke="#3a2a2a" stroke-width="2.500"/>
+    <ellipse cx="62" cy="208" rx="19" ry="14" fill="#f1d2ab" stroke="#3a2a2a" stroke-width="2.500"/>
+    <circle cx="62" cy="204" r="8.500" fill="#e03a3e" stroke="#3a2a2a" stroke-width="2.500"/><circle cx="59.500" cy="201.500" r="2.200" fill="#ffffff"/>
+    <path d="M54 215Q62 221 70 215" fill="none" stroke="#3a2a2a" stroke-width="2.500"/>
+    <circle cx="49" cy="184" r="7" fill="#ffffff" stroke="#3a2a2a" stroke-width="2"/><circle cx="75" cy="184" r="7" fill="#ffffff" stroke="#3a2a2a" stroke-width="2"/>
+    <circle cx="50" cy="185" r="3.500" fill="#3a2a2a"/><circle cx="74" cy="185" r="3.500" fill="#3a2a2a"/>
+    <rect x="34" y="226" width="56" height="12" rx="6" fill="#1f7a46" stroke="#3a2a2a" stroke-width="2.500"/>
+    <g fill="#ffffff"><rect x="44" y="227.500" width="5" height="9" rx="2"/><rect x="58" y="227.500" width="5" height="9" rx="2"/><rect x="72" y="227.500" width="5" height="9" rx="2"/></g>
+  </g>
+  <!-- MUCCA -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <rect x="246" y="222" width="64" height="42" rx="14" fill="#ffffff" stroke="#3a2a2a" stroke-width="2.500"/>
+    <ellipse cx="296" cy="250" rx="8" ry="6" fill="#3a2a2a"/>
+    <path d="M254 162Q246 146 254 142Q258 152 262 160Z" fill="#f3deb0" stroke="#3a2a2a" stroke-width="2.500"/>
+    <path d="M302 162Q310 146 302 142Q298 152 294 160Z" fill="#f3deb0" stroke="#3a2a2a" stroke-width="2.500"/>
+    <ellipse cx="244" cy="178" rx="14" ry="8" transform="rotate(-20 244 178)" fill="#ffffff" stroke="#3a2a2a" stroke-width="2.500"/>
+    <ellipse cx="312" cy="178" rx="14" ry="8" transform="rotate(20 312 178)" fill="#ffffff" stroke="#3a2a2a" stroke-width="2.500"/>
+    <ellipse cx="244" cy="178" rx="7" ry="3.500" transform="rotate(-20 244 178)" fill="#ffb3c1"/><ellipse cx="312" cy="178" rx="7" ry="3.500" transform="rotate(20 312 178)" fill="#ffb3c1"/>
+    <ellipse cx="278" cy="190" rx="34" ry="36" fill="#ffffff" stroke="#3a2a2a" stroke-width="2.500"/>
+    <ellipse cx="302" cy="190" rx="8" ry="12" fill="#3a2a2a"/><ellipse cx="256" cy="198" rx="6" ry="8" fill="#3a2a2a"/>
+    <ellipse cx="278" cy="210" rx="23" ry="15" fill="#ffb3c1" stroke="#3a2a2a" stroke-width="2.500"/>
+    <ellipse cx="270" cy="210" rx="2.500" ry="4" fill="#3a2a2a"/><ellipse cx="286" cy="210" rx="2.500" ry="4" fill="#3a2a2a"/>
+    <path d="M268 219Q278 225 288 219" fill="none" stroke="#3a2a2a" stroke-width="2.500"/>
+    <circle cx="266" cy="185" r="6.500" fill="#ffffff" stroke="#3a2a2a" stroke-width="2"/><circle cx="292" cy="185" r="6.500" fill="#ffffff" stroke="#3a2a2a" stroke-width="2"/>
+    <circle cx="267" cy="186" r="3.200" fill="#3a2a2a"/><circle cx="291" cy="186" r="3.200" fill="#3a2a2a"/>
+    <path d="M262 160C262 140 280 124 302 132C294 138 294 150 296 160Z" fill="#d12f3a" stroke="#3a2a2a" stroke-width="2.500"/>
+    <rect x="258" y="156" width="42" height="10" rx="5" fill="#ffffff" stroke="#3a2a2a" stroke-width="2.500"/>
+    <circle cx="304" cy="132" r="6" fill="#ffffff" stroke="#3a2a2a" stroke-width="2.500"/>
+    <rect x="248" y="226" width="60" height="10" rx="5" fill="#1b7fc1" stroke="#3a2a2a" stroke-width="2.500"/>
+    <circle cx="278" cy="241" r="7" fill="#ffc83d" stroke="#3a2a2a" stroke-width="2.500"/>
+  </g>
+  <!-- CORPO DEL PACCO -->
+  <rect x="116" y="176" width="108" height="78" rx="6" fill="#d12f3a" stroke="#3a2a2a" stroke-width="2.500"/>
+  <g fill="#ffffff" opacity="0.85"><circle cx="132" cy="196" r="3.500"/><circle cx="146" cy="226" r="3.500"/><circle cx="130" cy="242" r="3.500"/><circle cx="196" cy="198" r="3.500"/><circle cx="208" cy="230" r="3.500"/><circle cx="194" cy="244" r="3.500"/></g>
+  <rect x="162" y="176" width="16" height="78" fill="#ffc83d" stroke="#3a2a2a" stroke-width="2.500"/>
+</svg>
+        <div class="only-closed">
+          <svg class="jiggle" aria-hidden="true" viewBox="0 0 340 280" xmlns="http://www.w3.org/2000/svg" style="position:absolute;left:0;top:0;width:100%;height:100%">
+  <g stroke="#3a2a2a" stroke-width="2.500" stroke-linejoin="round">
+    <path d="M170 150C138 108 106 140 170 150Z" fill="#ffc83d"/><path d="M170 150C202 108 234 140 170 150Z" fill="#ffc83d"/>
+    <rect x="108" y="150" width="124" height="32" rx="7" fill="#e0434e"/>
+    <rect x="162" y="150" width="16" height="32" fill="#ffc83d"/>
+    <circle cx="170" cy="148" r="8" fill="#e09a00"/>
+  </g>
+</svg>
+          <div class="bubble l">Consegna speciale!</div>
+          <div class="bubble r">Muuu! Si mangia?</div>
+        </div>
+        <div class="only-open">
+          <svg class="pop" aria-hidden="true" viewBox="0 0 340 280" xmlns="http://www.w3.org/2000/svg" style="position:absolute;left:0;top:0;width:100%;height:100%">
+  <!-- il buono che spunta dal pacco -->
+  <g transform="rotate(-6 170 150)">
+    <rect x="144" y="112" width="52" height="70" rx="5" fill="#fff6e2" stroke="#3a2a2a" stroke-width="2.500"/>
+    <rect x="152" y="122" width="36" height="6" rx="3" fill="#d12f3a"/>
+    <rect x="152" y="134" width="30" height="4" rx="2" fill="#f08a24"/><rect x="152" y="143" width="34" height="4" rx="2" fill="#f08a24"/><rect x="152" y="152" width="24" height="4" rx="2" fill="#f08a24"/>
+  </g>
+  <rect x="110" y="170" width="120" height="14" rx="5" fill="#b32330" stroke="#3a2a2a" stroke-width="2.500"/>
+  <rect x="162" y="170" width="16" height="14" fill="#ffc83d" stroke="#3a2a2a" stroke-width="2.500"/>
+  <!-- coperchio sollevato -->
+  <g transform="translate(0 -82) rotate(-12 170 166)" stroke="#3a2a2a" stroke-width="2.500" stroke-linejoin="round">
+    <path d="M170 150C138 108 106 140 170 150Z" fill="#ffc83d"/><path d="M170 150C202 108 234 140 170 150Z" fill="#ffc83d"/>
+    <rect x="108" y="150" width="124" height="32" rx="7" fill="#e0434e"/>
+    <rect x="162" y="150" width="16" height="32" fill="#ffc83d"/>
+    <circle cx="170" cy="148" r="8" fill="#e09a00"/>
+  </g>
+  <!-- coriandoli -->
+  <path d="M128 124l2.600 6.400 6.400 2.600-6.400 2.600-2.600 6.400-2.600-6.400-6.400-2.600 6.400-2.600z" fill="#ff8fb1"/>
+  <path d="M214 118l2.600 6.400 6.400 2.600-6.400 2.600-2.600 6.400-2.600-6.400-6.400-2.600 6.400-2.600z" fill="#ffc83d"/>
+  <rect x="108" y="108" width="8" height="8" rx="2" fill="#1b7fc1" transform="rotate(20 112 112)"/>
+  <rect x="232" y="146" width="8" height="8" rx="2" fill="#d12f3a" transform="rotate(-25 236 150)"/>
+  <rect x="204" y="92" width="8" height="8" rx="2" fill="#1f7a46" transform="rotate(15 208 96)"/>
+  <rect x="134" y="94" width="8" height="8" rx="2" fill="#f08a24" transform="rotate(-15 138 98)"/>
+  <circle cx="152" cy="108" r="4" fill="#d12f3a"/><circle cx="198" cy="150" r="4" fill="#1b7fc1"/><circle cx="120" cy="160" r="3.500" fill="#f08a24"/><circle cx="228" cy="106" r="3.500" fill="#ff8fb1"/>
+  <path d="M232 132q4-6 8 0t8 0" fill="none" stroke="#f08a24" stroke-width="3" stroke-linecap="round"/>
+  <path d="M96 134q4-6 8 0t8 0" fill="none" stroke="#1b7fc1" stroke-width="3" stroke-linecap="round"/>
+</svg>
+          <div class="bubble l">Buon pranzo!</div>
+          <div class="bubble r">Muuultissimi auguri!</div>
+        </div>
+      </div>
+
+      <!-- sotto la scena: pacco chiuso -->
+      <div class="center only-closed" style="gap:14px">
+        <p class="lead">Un pacco per voi!<br>Dentro c'è qualcosa di buono.</p>
+        <button class="btn open" type="button" id="apri">Apri il regalo</button>
+      </div>
+
+      <!-- sotto la scena: pacco aperto -->
+      <div class="stack only-open pop">
+        <section class="box y">
+          <h2>I dettagli</h2>
+          <dl>
+            <div><dt>Dove</dt><dd>Azienda Agricola Sant'Anna<br>Via Lecco 24, Eupilio (CO)</dd></div>
+            <div><dt>Quando</dt><dd>La data la scegliamo insieme. Voi comandate, noi ci adattiamo!</dd></div>
+            <div><dt>Cosa portare</dt><dd>L'appetito e il buonumore.</dd></div>
+          </dl>
+        </section>
+
+        <a class="btn place" href="https://s.anna1939.com">Guarda il posto sul sito</a>
+
+        <section class="box s">
+          <h2>Regole del buono</h2>
+          <ol>
+            <li><i style="background:var(--red)">1</i><span>Si arriva con una fame da lupi.</span></li>
+            <li><i style="background:var(--green)">2</i><span>Si brinda. Almeno due volte.</span></li>
+            <li><i style="background:var(--blue)">3</i><span>Il dolce non si salta. Mai.</span></li>
+            <li><i style="background:var(--orange);color:var(--ink)">4</i><span>Chi arriva ultimo racconta una barzelletta.</span></li>
+          </ol>
+        </section>
+
+        <div class="center" style="gap:6px">
+          <p class="wish"><span class="c1">Buon</span> <span class="c2">Natale!</span></p>
+          <p class="ps">P.S. La mucca ha già prenotato il tavolo.</p>
+          <button class="btn link" type="button" id="chiudi">Richiudi il pacco</button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  // Apre e chiude il pacco; l'indirizzo con #aperto mostra direttamente il buono
+  var card = document.getElementById('card');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function setOpen(open, scroll) {
+    card.setAttribute('data-open', open ? 'true' : 'false');
+    try { history.replaceState(null, '', open ? '#aperto' : location.pathname + location.search); } catch (e) {}
+    if (scroll) window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    if (open) document.getElementById('voucher-title').focus({ preventScroll: true });
+  }
+
+  document.getElementById('apri').addEventListener('click', function () { setOpen(true, true); });
+  document.getElementById('chiudi').addEventListener('click', function () { setOpen(false, true); });
+  if (location.hash === '#aperto') card.setAttribute('data-open', 'true');
+</script>
+</body>
+</html>
